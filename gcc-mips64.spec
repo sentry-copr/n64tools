@@ -1,7 +1,7 @@
 %global			cross mips64-elf
 
 Name:			gcc-%{cross}
-Version:		10.1.0
+Version:		10.2.0
 %global			cross_binutils_version 2.34
 Release:		1%{?dist}
 Summary:		mips gcc compiler
@@ -136,6 +136,9 @@ rm -rf %{buildroot}%{_datadir}/locale %{buildroot}%{_infodir} %{buildroot}%{_man
 %{_bindir}/%{cross}-cpp
 
 %changelog
+* Sat Aug 22 2020 Jan Drögehoff <sentrycraft123@gmail.com> - 10.2.1-1
+- Update to 10.2.1
+
 * Sat Jun 06 2020 Jan Drögehoff <sentrycraft123@gmail.com> - 10.1.0-1
 - Initial Release
 
