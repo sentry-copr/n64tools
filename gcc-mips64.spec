@@ -1,9 +1,12 @@
+%global         __strip /bin/true
+%global         bootstrap 1
+
 %global         cross mips64-elf
 
 Name:           gcc-%{cross}
 Version:        11.2.0
 %global         cross_binutils_version 2.37
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        %{cross} gcc
 
 License:        GPLv3+ and GPLv3+ with exceptions and GPLv2+ with exceptions and LGPLv2+ and BSD
@@ -11,11 +14,13 @@ URL:            http://gcc.gnu.org
 Source0:        https://ftp.gnu.org/gnu/gcc/gcc-%{version}/gcc-%{version}.tar.gz
 
 BuildRequires:  gcc
-BuildRequires:  gcc-c++
-BuildRequires:  gmp-devel
-BuildRequires:  mpfr-devel
-BuildRequires:  libmpc-devel
+BuildRequires:  gcc-c++ autoconf
+BuildRequires:  glibc-devel >= 2.4.90-13
+BuildRequires:  elfutils-devel >= 0.147
+BuildRequires:  elfutils-libelf-devel >= 0.147
+BuildRequires:  gmp-devel >= 4.1.2-8, mpfr-devel >= 2.2.1, libmpc-devel >= 0.8.1
 BuildRequires:  zlib-devel, gettext, dejagnu, bison, flex, texinfo, sharutils
+BuildRequires:  isl-devel 
 BuildRequires:  binutils-%{cross} >= %{cross_binutils_version}
 Requires:       binutils-%{cross} >= %{cross_binutils_version}
 
@@ -40,8 +45,19 @@ Requires:       gcc-%{cross} == %{version}-%{release}
 
 %build
 
-cd gcc-%{version}
+OPT_FLAGS=`echo %{optflags}|sed -e 's/\(-Wp,\)\?-D_FORTIFY_SOURCE=[12]//g'`
+OPT_FLAGS=`echo $OPT_FLAGS|sed -e 's/-flto=auto//g;s/-flto//g;s/-ffat-lto-objects//g'`
+OPT_FLAGS=`echo $OPT_FLAGS|sed -e 's/-m64//g;s/-m32//g;s/-m31//g'`
+OPT_FLAGS=`echo $OPT_FLAGS|sed -e 's/-mfpmath=sse/-mfpmath=sse -msse2/g'`
+OPT_FLAGS=`echo $OPT_FLAGS|sed -e 's/ -pipe / /g'`    
+OPT_FLAGS=`echo $OPT_FLAGS|sed -e 's/ -g / -g1 /g'`
+OPT_FLAGS=`echo $OPT_FLAGS|sed -e 's/-Werror=format-security/-Wformat-security/g'`
 
+%define FLAGS \
+CC="$CC" \
+CXX="$CXX" \
+CFLAGS="$OPT_FLAGS" \
+CXXFLAGS="$OPT_FLAGS" \
 CFLAGS_FOR_TARGET="-g -O2 -Wall -fexceptions" \
 AR_FOR_TARGET=%{_bindir}/%{cross}-ar \
 AS_FOR_TARGET=%{_bindir}/%{cross}-as \
@@ -51,8 +67,13 @@ OBJDUMP_FOR_TARGET=%{_bindir}/%{cross}-objdump \
 RANLIB_FOR_TARGET=%{_bindir}/%{cross}-ranlib \
 READELF_FOR_TARGET=%{_bindir}/%{cross}-readelf \
 STRIP_FOR_TARGET=%{_bindir}/%{cross}-strip \
-LDFLAGS='-Wl,-z,relro ' \
-./configure \
+LDFLAGS='-Wl,-z,relro '
+
+%{FLAGS} ./gcc-%{version}/configure \
+    --with-arch=vr4300 \
+    --with-tune=vr4300 \
+    --bindir=%{_bindir} \
+    --build=%{_target_platform} \
     --datadir=%{_datadir} \
     --disable-decimal-float \
     --disable-dependency-tracking \
@@ -80,6 +101,7 @@ LDFLAGS='-Wl,-z,relro ' \
     --enable-plugin \
     --enable-targets=all \
     --exec-prefix=%{_exec_prefix} \
+    --host=%{_target_platform} \
     --includedir=%{_includedir} \
     --infodir=%{_infodir} \
     --libexecdir=%{_libexecdir} \
@@ -90,30 +112,23 @@ LDFLAGS='-Wl,-z,relro ' \
     --sbindir=%{_sbindir} \
     --sharedstatedir=%{_sharedstatedir} \
     --sysconfdir=%{_sysconfdir} \
-    --target=%{cross} --with-arch=vr4300 \
+    --target=%{cross} \
+    --with-gcc \
     --with-gcc-major-version-only \
     --with-newlib \
+    --with-isl \
     --with-plugin-ld=%{_bindir}/%{cross}-ld \
     --with-sysroot=%{_prefix}/%{cross}/sys-root \
     --with-system-libunwind \
     --with-system-zlib \
     --without-headers \
+    --enable-multilib \
     --enable-gnu-indirect-function
 
-cd ..
-
-AR_FOR_TARGET=%{_bindir}/%{cross}-ar \
-AS_FOR_TARGET=%{_bindir}/%{cross}-as \
-LD_FOR_TARGET=%{_bindir}/%{cross}-ld \
-NM_FOR_TARGET=%{_bindir}/%{cross}-nm \
-OBJDUMP_FOR_TARGET=%{_bindir}/%{cross}-objdump \
-RANLIB_FOR_TARGET=%{_bindir}/%{cross}-ranlib \
-READELF_FOR_TARGET=%{_bindir}/%{cross}-readelf \
-STRIP_FOR_TARGET=%{_bindir}/%{cross}-strip \
-make -C gcc-%{version} %{_smp_mflags} tooldir=%{_prefix} all-gcc
+%{FLAGS} make %{_smp_mflags} tooldir=%{_prefix} all-gcc all-target-libgcc
 
 %install
-make -C gcc-%{version} DESTDIR=%{buildroot} install-gcc
+make DESTDIR=%{buildroot} install-gcc install-target-libgcc
 rm -rf %{buildroot}%{_datadir}/locale %{buildroot}%{_infodir} %{buildroot}%{_mandir}/man7
 
 %files
@@ -121,9 +136,9 @@ rm -rf %{buildroot}%{_datadir}/locale %{buildroot}%{_infodir} %{buildroot}%{_man
 %{_bindir}/%{cross}-gcc*
 %{_bindir}/%{cross}-gcov*
 %{_bindir}/%{cross}-lto-dump
-%{_prefix}/lib/gcc/%{cross}/11
-%{_libexecdir}/gcc/%{cross}/11
-%{_mandir}/man1/%{cross}-*.1.gz
+%{_prefix}/lib/gcc/%{cross}
+%{_libexecdir}/gcc/%{cross}
+%{_mandir}/man1/%{cross}-*
 
 %files -n gcc-c++-%{cross}
 %{_bindir}/%{cross}-c++
@@ -133,6 +148,9 @@ rm -rf %{buildroot}%{_datadir}/locale %{buildroot}%{_infodir} %{buildroot}%{_man
 %{_bindir}/%{cross}-cpp
 
 %changelog
+* Sun Mar 27 2022 Jan Drögehoff <sentrycraft123@gmail.com> - 11.2.0-2
+- rewrite spec
+
 * Fri Dec 31 2021 Jan Drögehoff <sentrycraft123@gmail.com> - 11.2.0-1
 - Update to 11.2.0
 

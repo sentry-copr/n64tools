@@ -2,7 +2,7 @@
 
 Name:           binutils-%{cross}
 Version:        2.37
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        %{cross} binutils
 
 License: GPLv3+
@@ -22,22 +22,36 @@ BuildRequires: /usr/bin/pod2man
 %build
 
 %configure \
+    --target=%{cross} \
+    --with-cpu=mips64vr4300 \
+    --disable-werror\
+    --disable-dependency-tracking \
     --disable-silent-rules \
     --enable-checking \
-    --program-prefix=$prefix \
+    --prefix=%{_prefix} \
+    --exec-prefix=%{_exec_prefix} \
+    --bindir=%{_bindir} \
+    --sbindir=%{_sbindir} \
+    --sysconfdir=%{_sysconfdir} \
+    --datadir=%{_datadir} \
+    --includedir=%{_includedir} \
+    --libdir=%{_libdir} \
+    --libexecdir=%{_libexecdir} \
+    --localstatedir=%{_localstatedir} \
+    --sharedstatedir=%{_sharedstatedir} \
+    --mandir=%{_mandir} \
+    --infodir=%{_infodir} \
+    --build=%{_target_platform} \
+    --host=%{_target_platform} \
+    --target=%{cross} \
+    --program-prefix=%{cross}- \
     --disable-shared \
     --disable-install_libbfd \
-    --enable-deterministic-archives=no \
-    --enable-compressed-debug-sections=none \
-    --enable-generate-build-notes=no \
+    --with-sysroot=%{_prefix}/%{cross}/sys-root \
     --enable-lto \
-    --target=%{cross} --with-arch=vr4300 \
-    --program-prefix=%{cross}- \
-    --enable-64-bit-bfd \
     --enable-plugins
 
 %make_build
-
 
 %install
 %make_install
@@ -47,12 +61,16 @@ rm %{buildroot}%{_libdir}/bfd-plugins/libdep.a
 %files
 %license COPYING
 %{_bindir}/%{cross}-*
+%{_mandir}/man1/%{cross}-*
+
 %dir %{_prefix}/%{cross}
-%{_prefix}/%{cross}/bin
-%{_prefix}/%{cross}/lib
-%{_mandir}/man1/%{cross}-*.1.gz
+%{_prefix}/%{cross}/bin/
+%{_prefix}/%{cross}/lib/
 
 %changelog
+* Sun Mar 27 2022 Jan Drögehoff <sentrycraft123@gmail.com> - 2.37-2
+- rewrite spec
+
 * Fri Dec 31 2021 Jan Drögehoff <sentrycraft123@gmail.com> - 2.37-1
 - Update to 2.37
 
