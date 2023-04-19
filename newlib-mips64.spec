@@ -3,9 +3,8 @@
 %global         cross mips64-elf
 
 Name:           newlib-%{cross}
-Version:        4.1.0
-%global         cross_newlib_version 4.1.0
-Release:        2%{?dist}
+Version:        4.3.0.20230120
+Release:        1%{?dist}
 Summary:        %{cross} newlib
 
 License:        BSD
@@ -15,6 +14,7 @@ Source0:        https://sourceware.org/pub/newlib/newlib-%{version}.tar.gz
 BuildRequires:  binutils-%{cross}
 BuildRequires:  gcc-%{cross}
 BuildRequires:  gcc
+BuildRequires:  texinfo
 
 %description
 %{cross} version of newlib
@@ -40,6 +40,7 @@ CFLAGS_FOR_TARGET="-DHAVE_ASSERT_FUNC -O2" \
 mkdir -p %{buildroot}%{_prefix}/%{cross}/sys-root/usr
 mv %{buildroot}%{_prefix}/%{cross}/lib %{buildroot}%{_prefix}/%{cross}/sys-root/usr/lib
 mv %{buildroot}%{_prefix}/%{cross}/include %{buildroot}%{_prefix}/%{cross}/sys-root/usr/include
+rm -rf %{buildroot}/%{_datadir}/info
 
 %files
 %license newlib-%{version}/COPYING
@@ -47,6 +48,9 @@ mv %{buildroot}%{_prefix}/%{cross}/include %{buildroot}%{_prefix}/%{cross}/sys-r
 %{_prefix}/%{cross}/sys-root/usr/include
 
 %changelog
+* Wed Apr 19 2023 Jan Drögehoff <sentrycraft123@gmail.com> - 4.3.0.20230120-1
+- Update to 4.3.0
+
 * Wed May 18 2022 Jan Drögehoff <sentrycraft123@gmail.com> - 4.1.0-2
 - rebuild for updated gcc
 
