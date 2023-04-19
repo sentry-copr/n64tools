@@ -53,6 +53,7 @@ mkdir -p \
 %{_bindir}/mkdfs
 %{_bindir}/mksprite
 %{_bindir}/n64tool
+%{_bindir}/n64sym
 %{_includedir}/n64.mk
 %{_prefix}/mips64-elf/include/
 %{_prefix}/mips64-elf/lib/
