@@ -4,9 +4,9 @@
 %global         cross mips64-elf
 
 Name:           gcc-%{cross}
-Version:        11.2.0
-%global         cross_binutils_version 2.37
-Release:        2%{?dist}
+Version:        12.1.0
+%global         cross_binutils_version 2.38
+Release:        1%{?dist}
 Summary:        %{cross} gcc
 
 License:        GPLv3+ and GPLv3+ with exceptions and GPLv2+ with exceptions and LGPLv2+ and BSD
@@ -148,6 +148,9 @@ rm -rf %{buildroot}%{_datadir}/locale %{buildroot}%{_infodir} %{buildroot}%{_man
 %{_bindir}/%{cross}-cpp
 
 %changelog
+* Wed May 18 2022 Jan Drögehoff <sentrycraft123@gmail.com> - 12.1.0-1
+- Update to 12.1.0
+
 * Sun Mar 27 2022 Jan Drögehoff <sentrycraft123@gmail.com> - 11.2.0-2
 - rewrite spec
 
