@@ -5,7 +5,7 @@
 Name:           newlib-%{cross}
 Version:        4.1.0
 %global         cross_newlib_version 4.1.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        %{cross} newlib
 
 License:        BSD
@@ -47,6 +47,9 @@ mv %{buildroot}%{_prefix}/%{cross}/include %{buildroot}%{_prefix}/%{cross}/sys-r
 %{_prefix}/%{cross}/sys-root/usr/include
 
 %changelog
+* Wed May 18 2022 Jan Drögehoff <sentrycraft123@gmail.com> - 4.1.0-2
+- rebuild for updated gcc
+
 * Sun Mar 27 2022 Jan Drögehoff <sentrycraft123@gmail.com> - 4.1.0-1
 - Initial Release
 
