@@ -4,8 +4,8 @@
 %global         cross mips64-elf
 
 Name:           gcc-%{cross}
-Version:        12.1.0
-%global         cross_binutils_version 2.38
+Version:        12.2.0
+%global         cross_binutils_version 2.40
 Release:        1%{?dist}
 Summary:        %{cross} gcc
 
@@ -94,7 +94,6 @@ LDFLAGS='-Wl,-z,relro '
     --enable-gnu-unique-object \
     --enable-initfini-array \
     --enable-languages=c,c++ \
-    --enable-linker-build-id \
     --enable-lto \
     --enable-nls \
     --enable-obsolete \
@@ -148,6 +147,9 @@ rm -rf %{buildroot}%{_datadir}/locale %{buildroot}%{_infodir} %{buildroot}%{_man
 %{_bindir}/%{cross}-cpp
 
 %changelog
+* Wed Apr 19 2023 Jan Drögehoff <sentrycraft123@gmail.com> - 12.2.0-1
+- Update to 12.2.0
+
 * Wed May 18 2022 Jan Drögehoff <sentrycraft123@gmail.com> - 12.1.0-1
 - Update to 12.1.0
 
