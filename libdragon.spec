@@ -1,11 +1,12 @@
 %global         debug_package %{nil}
 %global         build_timestamp %{lua: print(os.date("%Y%m%d"))}
 %global         branch trunk
+%global         strip /bin/true
 
 Name:           libdragon
 Version:        %{branch}
 Release:        %{build_timestamp}%{?dist}
-Summary:        Open source library for N64 development. 
+Summary:        Open source library for N64 development.
 
 License:        Unlicense
 URL:            https://github.com/DragonMinded/libdragon
@@ -15,6 +16,9 @@ BuildRequires:  gcc
 BuildRequires:  libpng-devel
 BuildRequires:  gcc-mips64-elf
 BuildRequires:  newlib-mips64-elf
+
+%global         optflags -O2 -flto=auto -fexceptions -g -grecord-gcc-switches -pipe -Wall -Werror=format-security -Wp,-D_FORTIFY_SOURCE=2 -Wp,-D_GLIBCXX_ASSERTIONS
+%global         build_ldflags -Wl,-z,relro
 
 %description
 Libdragon is an open-source SDK for Nintendo 64.
