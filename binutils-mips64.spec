@@ -1,11 +1,11 @@
 %global         cross mips64-elf
 
 Name:           binutils-%{cross}
-Version:        2.38
+Version:        2.40
 Release:        1%{?dist}
 Summary:        %{cross} binutils
 
-License: GPLv3+
+License:        GPLv3+
 URL:            https://sourceware.org/binutils
 Source:         https://ftp.gnu.org/gnu/binutils/binutils-%{version}.tar.xz
 
@@ -68,6 +68,9 @@ rm %{buildroot}%{_libdir}/bfd-plugins/libdep.a
 %{_prefix}/%{cross}/lib/
 
 %changelog
+* Wed Apr 19 2023 Jan Drögehoff <sentrycraft123@gmail.com> - 2.40-1
+- Update to 2.40
+
 * Wed May 18 2022 Jan Drögehoff <sentrycraft123@gmail.com> - 2.38-1
 - Update to 2.38
 
