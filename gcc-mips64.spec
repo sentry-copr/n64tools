@@ -1,26 +1,32 @@
+%global         gmp_version 6.2.0
+%global         mpc_version 1.3.1
+%global         mpfr_version 4.2.0
+%global         isl_version 0.24
+
 %global         __strip /bin/true
-%global         bootstrap 1
 
 %global         cross mips64-elf
 
 Name:           gcc-%{cross}
-Version:        12.2.0
-%global         cross_binutils_version 2.40
+Version:        13.2.0
+%global         cross_binutils_version 2.41
 Release:        1%{?dist}
 Summary:        %{cross} gcc
 
 License:        GPLv3+ and GPLv3+ with exceptions and GPLv2+ with exceptions and LGPLv2+ and BSD
 URL:            http://gcc.gnu.org
 Source0:        https://ftp.gnu.org/gnu/gcc/gcc-%{version}/gcc-%{version}.tar.gz
+Source1:        https://ftp.gnu.org/gnu/gmp/gmp-%{gmp_version}.tar.bz2
+Source2:        https://ftp.gnu.org/gnu/mpc/mpc-%{mpc_version}.tar.gz
+Source3:        https://ftp.gnu.org/gnu/mpfr/mpfr-%{mpfr_version}.tar.gz
+Source4:        https://gcc.gnu.org/pub/gcc/infrastructure/isl-%{isl_version}.tar.bz2
 
 BuildRequires:  gcc
 BuildRequires:  gcc-c++ autoconf
 BuildRequires:  glibc-devel >= 2.4.90-13
 BuildRequires:  elfutils-devel >= 0.147
 BuildRequires:  elfutils-libelf-devel >= 0.147
-BuildRequires:  gmp-devel >= 4.1.2-8, mpfr-devel >= 2.2.1, libmpc-devel >= 0.8.1
 BuildRequires:  zlib-devel, gettext, dejagnu, bison, flex, texinfo, sharutils
-BuildRequires:  isl-devel 
 BuildRequires:  binutils-%{cross} >= %{cross_binutils_version}
 Requires:       binutils-%{cross} >= %{cross_binutils_version}
 
@@ -30,6 +36,20 @@ Requires:       binutils-%{cross} >= %{cross_binutils_version}
 
 %prep
 %autosetup -c
+
+%autosetup -c -T -D -a 1
+%autosetup -c -T -D -a 2
+%autosetup -c -T -D -a 3
+%autosetup -c -T -D -a 4
+
+pushd "gcc-%{version}"
+
+ln -s "../gmp-%{gmp_version}" gmp
+ln -s "../mpc-%{mpc_version}" mpc
+ln -s "../mpfr-%{mpfr_version}" mpfr
+ln -s "../isl-%{isl_version}" isl
+
+popd
 
 %package -n cpp-%{cross}
 Summary: Cross-build binary utilities for %{cross}
@@ -49,7 +69,7 @@ OPT_FLAGS=`echo %{optflags}|sed -e 's/\(-Wp,\)\?-D_FORTIFY_SOURCE=[12]//g'`
 OPT_FLAGS=`echo $OPT_FLAGS|sed -e 's/-flto=auto//g;s/-flto//g;s/-ffat-lto-objects//g'`
 OPT_FLAGS=`echo $OPT_FLAGS|sed -e 's/-m64//g;s/-m32//g;s/-m31//g'`
 OPT_FLAGS=`echo $OPT_FLAGS|sed -e 's/-mfpmath=sse/-mfpmath=sse -msse2/g'`
-OPT_FLAGS=`echo $OPT_FLAGS|sed -e 's/ -pipe / /g'`    
+OPT_FLAGS=`echo $OPT_FLAGS|sed -e 's/ -pipe / /g'`
 OPT_FLAGS=`echo $OPT_FLAGS|sed -e 's/ -g / -g1 /g'`
 OPT_FLAGS=`echo $OPT_FLAGS|sed -e 's/-Werror=format-security/-Wformat-security/g'`
 
@@ -115,7 +135,6 @@ LDFLAGS='-Wl,-z,relro '
     --with-gcc \
     --with-gcc-major-version-only \
     --with-newlib \
-    --with-isl \
     --with-plugin-ld=%{_bindir}/%{cross}-ld \
     --with-sysroot=%{_prefix}/%{cross}/sys-root \
     --with-system-libunwind \
@@ -147,6 +166,9 @@ rm -rf %{buildroot}%{_datadir}/locale %{buildroot}%{_infodir} %{buildroot}%{_man
 %{_bindir}/%{cross}-cpp
 
 %changelog
+* Sat Oct 28 2023 Jan Drögehoff <sentrycraft123@gmail.com> - 13.2.0-1
+- Update to 13.2.0
+
 * Wed Apr 19 2023 Jan Drögehoff <sentrycraft123@gmail.com> - 12.2.0-1
 - Update to 12.2.0
 
