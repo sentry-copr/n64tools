@@ -10,7 +10,7 @@
 Name:           gcc-%{cross}
 Version:        13.2.0
 %global         cross_binutils_version 2.41
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        %{cross} gcc
 
 License:        GPLv3+ and GPLv3+ with exceptions and GPLv2+ with exceptions and LGPLv2+ and BSD
@@ -95,30 +95,8 @@ LDFLAGS='-Wl,-z,relro '
     --bindir=%{_bindir} \
     --build=%{_target_platform} \
     --datadir=%{_datadir} \
-    --disable-decimal-float \
-    --disable-dependency-tracking \
-    --disable-gold \
-    --disable-libgcj \
-    --disable-libgomp \
-    --disable-libmpx \
-    --disable-libquadmath \
-    --disable-libssp \
-    --disable-libunwind-exceptions \
-    --disable-shared \
-    --disable-silent-rules \
-    --disable-sjlj-exceptions \
-    --disable-threads \
     --with-ld=/usr/bin/%{cross}-ld \
-    --enable-__cxa_atexit \
     --enable-checking=release \
-    --enable-gnu-unique-object \
-    --enable-initfini-array \
-    --enable-languages=c,c++ \
-    --enable-lto \
-    --enable-nls \
-    --enable-obsolete \
-    --enable-plugin \
-    --enable-targets=all \
     --exec-prefix=%{_exec_prefix} \
     --host=%{_target_platform} \
     --includedir=%{_includedir} \
@@ -132,21 +110,26 @@ LDFLAGS='-Wl,-z,relro '
     --sharedstatedir=%{_sharedstatedir} \
     --sysconfdir=%{_sysconfdir} \
     --target=%{cross} \
-    --with-gcc \
-    --with-gcc-major-version-only \
-    --with-newlib \
     --with-plugin-ld=%{_bindir}/%{cross}-ld \
     --with-sysroot=%{_prefix}/%{cross}/sys-root \
-    --with-system-libunwind \
-    --with-system-zlib \
+    \
+    --enable-languages=c,c++ \
     --without-headers \
+    --disable-libssp \
     --enable-multilib \
-    --enable-gnu-indirect-function
+    --disable-shared \
+    --with-gcc \
+    --with-newlib \
+    --disable-threads \
+    --disable-win32-registry \
+    --disable-nls \
+    --disable-werror \
+    --with-system-zlib
 
-%{FLAGS} make %{_smp_mflags} tooldir=%{_prefix} all-gcc all-target-libgcc
+%{FLAGS} make %{_smp_mflags} tooldir=%{_prefix} all
 
 %install
-make DESTDIR=%{buildroot} install-gcc install-target-libgcc
+make DESTDIR=%{buildroot} install
 rm -rf %{buildroot}%{_datadir}/locale %{buildroot}%{_infodir} %{buildroot}%{_mandir}/man7
 
 %files
@@ -166,6 +149,9 @@ rm -rf %{buildroot}%{_datadir}/locale %{buildroot}%{_infodir} %{buildroot}%{_man
 %{_bindir}/%{cross}-cpp
 
 %changelog
+* Sat Oct 28 2023 Jan Drögehoff <sentrycraft123@gmail.com> - 13.2.0-2
+- rebuild for for libdragon compatibility
+
 * Sat Oct 28 2023 Jan Drögehoff <sentrycraft123@gmail.com> - 13.2.0-1
 - Update to 13.2.0
 
