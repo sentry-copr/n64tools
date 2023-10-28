@@ -1,7 +1,7 @@
 %global         cross mips64-elf
 
 Name:           binutils-%{cross}
-Version:        2.40
+Version:        2.41
 Release:        1%{?dist}
 Summary:        %{cross} binutils
 
