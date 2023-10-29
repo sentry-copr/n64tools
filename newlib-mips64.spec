@@ -4,7 +4,7 @@
 
 Name:           newlib-%{cross}
 Version:        4.3.0.20230120
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        %{cross} newlib
 
 License:        BSD
@@ -48,6 +48,9 @@ rm -rf %{buildroot}/%{_datadir}/info
 %{_prefix}/%{cross}/sys-root/usr/include
 
 %changelog
+* Sun Oct 29 2023 Jan Drögehoff <sentrycraft123@gmail.com> - 4.3.0.20230120-3
+- rebuild for libdragon
+
 * Sat Oct 28 2023 Jan Drögehoff <sentrycraft123@gmail.com> - 4.3.0.20230120-2
 - rebuild for newer gcc
 
