@@ -7,10 +7,12 @@
 
 %global         cross mips64-elf
 
+%global         bootstrap 0
+
 Name:           gcc-%{cross}
 Version:        13.2.0
 %global         cross_binutils_version 2.41
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        %{cross} gcc
 
 License:        GPLv3+ and GPLv3+ with exceptions and GPLv2+ with exceptions and LGPLv2+ and BSD
@@ -23,6 +25,9 @@ Source4:        https://gcc.gnu.org/pub/gcc/infrastructure/isl-%{isl_version}.ta
 
 BuildRequires:  gcc
 BuildRequires:  gcc-c++ autoconf
+%if ! %{bootstrap}
+BuildRequires:  newlib-mips64-elf
+%endif
 BuildRequires:  glibc-devel >= 2.4.90-13
 BuildRequires:  elfutils-devel >= 0.147
 BuildRequires:  elfutils-libelf-devel >= 0.147
@@ -126,11 +131,30 @@ LDFLAGS='-Wl,-z,relro '
     --disable-werror \
     --with-system-zlib
 
+%{FLAGS} make %{_smp_mflags} tooldir=%{_prefix} all-gcc all-target-libgcc
+%if ! %{bootstrap}
 %{FLAGS} make %{_smp_mflags} tooldir=%{_prefix} all
+%endif
 
 %install
-make DESTDIR=%{buildroot} install
-rm -rf %{buildroot}%{_datadir}/locale %{buildroot}%{_infodir} %{buildroot}%{_mandir}/man7
+make DESTDIR=%{buildroot} install-gcc install-target-libgcc
+%if ! %{bootstrap}
+make DESTDIR=%{buildroot} install all
+%endif
+
+rm -r %{buildroot}%{_infodir}
+rm -r %{buildroot}%{_mandir}/man7
+rm -f %{buildroot}%{_prefix}/lib/libiberty.a
+rm -f %{buildroot}%{_libdir}/libcc1* ||:
+rmdir %{buildroot}/usr/%{target}/share/gcc-%{version} ||:
+rmdir %{buildroot}/usr/%{target}/share ||:
+rm -r %{buildroot}%{_prefix}/lib*/gcc/%{target}/%{version}/install-tools ||:
+rm -r %{buildroot}%{_libexecdir}/gcc/%{target}/%{version}/install-tools ||:
+rm -f %{buildroot}%{_libexecdir}/gcc/%{target}/%{version}/*.la
+
+mkdir -p %{buildroot}/usr/%{target}/share/gcc-%{version}/
+mv %{buildroot}/%{_datadir}/gcc-%{version}/* %{buildroot}/usr/%{cross}/share/gcc-%{version}/ ||:    
+rm -rf %{buildroot}/%{_datadir}/gcc-%{version} ||:
 
 %files
 %license gcc-%{version}/COPYING
@@ -139,18 +163,24 @@ rm -rf %{buildroot}%{_datadir}/locale %{buildroot}%{_infodir} %{buildroot}%{_man
 %{_bindir}/%{cross}-lto-dump
 %{_prefix}/lib/gcc/%{cross}
 %{_libexecdir}/gcc/%{cross}
-%{_mandir}/man1/%{cross}-*
+%{_mandir}/man1/%{cross}-*.1.gz
+%{_prefix}/%{cross}/lib/
 
 %files -n gcc-c++-%{cross}
 %{_bindir}/%{cross}-c++
 %{_bindir}/%{cross}-g++
+%{_prefix}/%{cross}/include/c++/%{version}/
+%{_mandir}/man1/%{cross}-g++.1.gz
 
 %files -n cpp-%{cross}
 %{_bindir}/%{cross}-cpp
 
 %changelog
+* Sat Oct 28 2023 Jan Drögehoff <sentrycraft123@gmail.com> - 13.2.0-3
+- rebuild to complete bootstrap
+
 * Sat Oct 28 2023 Jan Drögehoff <sentrycraft123@gmail.com> - 13.2.0-2
-- rebuild for for libdragon compatibility
+- rebuild for libdragon compatibility
 
 * Sat Oct 28 2023 Jan Drögehoff <sentrycraft123@gmail.com> - 13.2.0-1
 - Update to 13.2.0
