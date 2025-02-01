@@ -3,8 +3,8 @@
 %global         cross mips64-elf
 
 Name:           newlib-%{cross}
-Version:        4.3.0.20230120
-Release:        3%{?dist}
+Version:        4.4.0.20231231
+Release:        1%{?dist}
 Summary:        %{cross} newlib
 
 License:        BSD
@@ -24,13 +24,14 @@ BuildRequires:  texinfo
 
 %build
 
-CFLAGS_FOR_TARGET="-DHAVE_ASSERT_FUNC -O2" \
+CFLAGS_FOR_TARGET="-DHAVE_ASSERT_FUNC -O2 -fpermissive" \
 ./newlib-%{version}/configure \
     --target=%{cross} \
     --prefix="%{_prefix}" \
     --with-cpu=mips64vr4300 \
-    --disable-threads \
     --disable-libssp \
+    --enable-newlib-multithread \
+    --enable-newlib-retargetable-locking \
     --disable-werror
 
 %make_build
@@ -48,6 +49,9 @@ rm -rf %{buildroot}/%{_datadir}/info
 %{_prefix}/%{cross}/sys-root/usr/include
 
 %changelog
+* Sat Feb 01 2025 Jan200101 <sentrycraft123@gmail.com> - 4.4.0.20231231-1
+- Update to 4.4.0.20231231
+
 * Sun Oct 29 2023 Jan Drögehoff <sentrycraft123@gmail.com> - 4.3.0.20230120-3
 - rebuild for libdragon
 
