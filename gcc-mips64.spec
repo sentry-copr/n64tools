@@ -1,18 +1,18 @@
-%global         gmp_version 6.2.0
+%global         gmp_version 6.3.0
 %global         mpc_version 1.3.1
-%global         mpfr_version 4.2.0
+%global         mpfr_version 4.2.1
 %global         isl_version 0.24
 
 %global         __strip /bin/true
 
 %global         cross mips64-elf
 
-%global         bootstrap 0
+%bcond bootstrap 0
 
 Name:           gcc-%{cross}
-Version:        13.2.0
-%global         cross_binutils_version 2.41
-Release:        3%{?dist}
+Version:        14.2.0
+%global         cross_binutils_version 2.43.1
+Release:        1%{?dist}
 Summary:        %{cross} gcc
 
 License:        GPLv3+ and GPLv3+ with exceptions and GPLv2+ with exceptions and LGPLv2+ and BSD
@@ -25,7 +25,7 @@ Source4:        https://gcc.gnu.org/pub/gcc/infrastructure/isl-%{isl_version}.ta
 
 BuildRequires:  gcc
 BuildRequires:  gcc-c++ autoconf
-%if ! %{bootstrap}
+%if %{without bootstrap}
 BuildRequires:  newlib-mips64-elf
 %endif
 BuildRequires:  glibc-devel >= 2.4.90-13
@@ -125,20 +125,19 @@ LDFLAGS='-Wl,-z,relro '
     --disable-shared \
     --with-gcc \
     --with-newlib \
-    --disable-threads \
     --disable-win32-registry \
     --disable-nls \
     --disable-werror \
     --with-system-zlib
 
 %{FLAGS} make %{_smp_mflags} tooldir=%{_prefix} all-gcc all-target-libgcc
-%if ! %{bootstrap}
+%if %{without bootstrap}
 %{FLAGS} make %{_smp_mflags} tooldir=%{_prefix} all
 %endif
 
 %install
 make DESTDIR=%{buildroot} install-gcc install-target-libgcc
-%if ! %{bootstrap}
+%if %{without bootstrap}
 make DESTDIR=%{buildroot} install all
 %endif
 
@@ -146,15 +145,15 @@ rm -r %{buildroot}%{_infodir}
 rm -r %{buildroot}%{_mandir}/man7
 rm -f %{buildroot}%{_prefix}/lib/libiberty.a
 rm -f %{buildroot}%{_libdir}/libcc1* ||:
-rmdir %{buildroot}/usr/%{target}/share/gcc-%{version} ||:
-rmdir %{buildroot}/usr/%{target}/share ||:
-rm -r %{buildroot}%{_prefix}/lib*/gcc/%{target}/%{version}/install-tools ||:
-rm -r %{buildroot}%{_libexecdir}/gcc/%{target}/%{version}/install-tools ||:
-rm -f %{buildroot}%{_libexecdir}/gcc/%{target}/%{version}/*.la
+rm -r %{buildroot}%{_prefix}/lib*/gcc/%{cross}/%{version}/install-tools ||:
+rm -r %{buildroot}%{_libexecdir}/gcc/%{cross}/%{version}/install-tools ||:
+rm -f %{buildroot}%{_libexecdir}/gcc/%{cross}/%{version}/*.la
 
-mkdir -p %{buildroot}/usr/%{target}/share/gcc-%{version}/
-mv %{buildroot}/%{_datadir}/gcc-%{version}/* %{buildroot}/usr/%{cross}/share/gcc-%{version}/ ||:    
+mv %{buildroot}/%{_datadir}/gcc-%{version}/* %{buildroot}/usr/%{cross}/share/gcc-%{version}/ ||:
 rm -rf %{buildroot}/%{_datadir}/gcc-%{version} ||:
+
+mkdir -p %{buildroot}%{_prefix}/%{cross}/lib/
+mkdir -p %{buildroot}%{_prefix}/%{cross}/include/c++/%{version}/
 
 %files
 %license gcc-%{version}/COPYING
@@ -165,6 +164,7 @@ rm -rf %{buildroot}/%{_datadir}/gcc-%{version} ||:
 %{_libexecdir}/gcc/%{cross}
 %{_mandir}/man1/%{cross}-*.1.gz
 %{_prefix}/%{cross}/lib/
+%{_prefix}/%{cross}/include
 
 %files -n gcc-c++-%{cross}
 %{_bindir}/%{cross}-c++
@@ -176,6 +176,9 @@ rm -rf %{buildroot}/%{_datadir}/gcc-%{version} ||:
 %{_bindir}/%{cross}-cpp
 
 %changelog
+* Fri Jan 31 2025 Jan200101 <sentrycraft123@gmail.com> - 14.2.0-1
+- Update to 14.2.0
+
 * Sat Oct 28 2023 Jan Drögehoff <sentrycraft123@gmail.com> - 13.2.0-3
 - rebuild to complete bootstrap
 
