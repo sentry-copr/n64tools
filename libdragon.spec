@@ -18,7 +18,7 @@ BuildRequires:  gcc-mips64-elf
 BuildRequires:  gcc-c++-mips64-elf
 BuildRequires:  newlib-mips64-elf
 
-%global         optflags -O2 -flto=auto -fexceptions -g -grecord-gcc-switches -pipe -Wall -Werror=format-security -Wp,-D_FORTIFY_SOURCE=2 -Wp,-D_GLIBCXX_ASSERTIONS
+%global         optflags -O2 -flto=auto -fexceptions -g -grecord-gcc-switches -pipe -Wall -Wp,-D_FORTIFY_SOURCE=2 -Wp,-D_GLIBCXX_ASSERTIONS
 %global         build_ldflags -Wl,-z,relro
 
 %description
@@ -47,14 +47,16 @@ mkdir -p \
 %files
 %license LICENSE.md
 %{_bindir}/audioconv64
-%{_bindir}/chksum64
-%{_bindir}/convtool
 %{_bindir}/dumpdfs
 %{_bindir}/ed64romconfig
 %{_bindir}/mkdfs
 %{_bindir}/mksprite
 %{_bindir}/n64tool
 %{_bindir}/n64sym
+%{_bindir}/n64dso
+%{_bindir}/n64dso-extern
+%{_bindir}/n64dso-msym
+%{_bindir}/n64elfcompress
 %{_bindir}/mkasset
 %{_includedir}/n64.mk
 %{_prefix}/mips64-elf/include/
