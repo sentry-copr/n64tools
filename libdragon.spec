@@ -13,6 +13,7 @@ URL:            https://github.com/DragonMinded/libdragon
 Source0:        https://github.com/DragonMinded/libdragon/archive/refs/heads/%{branch}.tar.gz#/%{name}-%{version}-%{build_timestamp}.tar.gz
 
 BuildRequires:  gcc
+BuildRequires:  gcc-c++
 BuildRequires:  libpng-devel
 BuildRequires:  gcc-mips64-elf
 BuildRequires:  gcc-c++-mips64-elf
