@@ -1,7 +1,7 @@
 %global         cross mips64-elf
 
 Name:           binutils-%{cross}
-Version:        2.43.1
+Version:        2.44
 Release:        1%{?dist}
 Summary:        %{cross} binutils
 
@@ -68,6 +68,9 @@ rm %{buildroot}%{_libdir}/bfd-plugins/libdep.a
 %{_prefix}/%{cross}/lib/
 
 %changelog
+* Wed Apr 16 2025 Jan200101 <sentrycraft123@gmail.com> - 2.44-1
+- Update to 2.44
+
 * Fri Jan 31 2025 Jan200101 <sentrycraft123@gmail.com> - 2.43.1-1
 - Update to 2.43.1
 
