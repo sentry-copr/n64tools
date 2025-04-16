@@ -12,7 +12,7 @@
 Name:           gcc-%{cross}
 Version:        14.2.0
 %global         cross_binutils_version 2.43.1
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        %{cross} gcc
 
 License:        GPLv3+ and GPLv3+ with exceptions and GPLv2+ with exceptions and LGPLv2+ and BSD
@@ -176,6 +176,9 @@ mkdir -p %{buildroot}%{_prefix}/%{cross}/include/c++/%{version}/
 %{_bindir}/%{cross}-cpp
 
 %changelog
+* Wed Apr 16 2025 Jan200101 <sentrycraft123@gmail.com> - 14.2.0-2
+- rebuild for f42
+
 * Fri Jan 31 2025 Jan200101 <sentrycraft123@gmail.com> - 14.2.0-1
 - Update to 14.2.0
 
