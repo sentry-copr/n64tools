@@ -59,6 +59,7 @@ mkdir -p \
 %{_bindir}/n64dso-msym
 %{_bindir}/n64elfcompress
 %{_bindir}/mkasset
+%{_bindir}/mkfont
 %{_includedir}/n64.mk
 %{_prefix}/mips64-elf/include/
 %{_prefix}/mips64-elf/lib/
